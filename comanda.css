@@ -1,0 +1,509 @@
+/* =========================================================
+   TELA 2 — fundo da cidade, comanda e cartão de embarque
+   (este arquivo vem DEPOIS do style.css, então ele manda)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   FUNDO: sem a "névoa" de papel (era ela que deixava fosco)
+   e com um toque de cor e contraste para a cidade brilhar.
+   Mais vivo?  aumente saturate (1.2) e contrast (1.08)
+   Mais suave? diminua os dois.
+   --------------------------------------------------------- */
+body.fundo-papel {
+    background-color: #0b1220;
+    background-image: none;
+}
+
+body.fundo-papel::before {
+    content: "";
+    position: fixed;
+    inset: -24px;
+    z-index: -1;
+    background-image: var(--fundo-gastos, url('imagens/fundo-gastos.jpg'));
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    filter: saturate(1.2) contrast(1.08) brightness(1.04);
+}
+
+/* ---------------------------------------------------------
+   POSIÇÃO: coluna estreita para a imagem continuar aparecendo
+   Quer a comanda do lado DIREITO? Troque flex-start por flex-end.
+   --------------------------------------------------------- */
+body.fundo-papel .app-wrap {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tela-gastos {
+    --lado: center;
+    --largura: 420px;
+    --tinta: #1c2b9a;
+    --linha: #1E1E1E;
+    --vermelho: #B01E1E;
+
+    width: min(100%, var(--largura));
+    align-self: center;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+}
+
+@media (min-width: 900px) {
+    .tela-gastos {
+        margin: 0 auto;
+        padding-top: 24px;
+    }
+}
+
+/* No celular: deixa um pedaço da cidade aparecer em cima */
+@media (max-width: 700px) {
+    .tela-gastos { align-self: center; }
+    .barra-voltar { margin-bottom: 22vh; }
+}
+
+/* =========================================================
+   CARTÃO DE EMBARQUE (botão voltar)
+   ========================================================= */
+.barra-voltar {
+    display: flex;
+    margin-bottom: 18px;
+    /* a sombra fica aqui, porque o botão tem recortes */
+    filter: drop-shadow(3px 5px 4px rgba(0, 0, 0, 0.5));
+}
+
+.btn-embarque {
+    display: grid;
+    grid-template-columns: 71% 29%;
+    grid-template-rows: auto 1fr;
+    width: min(100%, 290px);
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    color: #1E1E1E;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #FBF4E4;
+    transform: none;
+    transition: transform 0.18s ease;
+
+    /* dois "furinhos" de picote entre o cartão e o canhoto */
+    -webkit-mask:
+        radial-gradient(circle 8px at 71% 0, transparent 7.5px, #000 8px),
+        radial-gradient(circle 8px at 71% 100%, transparent 7.5px, #000 8px);
+    -webkit-mask-composite: source-in;
+    mask:
+        radial-gradient(circle 8px at 71% 0, transparent 7.5px, #000 8px),
+        radial-gradient(circle 8px at 71% 100%, transparent 7.5px, #000 8px);
+    mask-composite: intersect;
+}
+
+/* faixa azul no topo, como nas companhias aéreas */
+.btn-embarque::before {
+    content: "✈  CARTÃO DE EMBARQUE";
+    grid-column: 1 / -1;
+    background: #3B6E8C;
+    color: #FFFFFF;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    padding: 5px 12px;
+}
+
+.emb-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px 10px 12px;
+}
+
+.emb-principal {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: #C83E37;
+}
+
+.emb-rota {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #5C554B;
+}
+
+.emb-canhoto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px;
+    border-left: 2px dashed rgba(30, 30, 30, 0.45);
+}
+
+/* código de barras feito só com CSS */
+.emb-codigo {
+    width: 100%;
+    height: 26px;
+    background: repeating-linear-gradient(
+        90deg,
+        #1E1E1E 0 2px, transparent 2px 4px,
+        #1E1E1E 4px 5px, transparent 5px 8px,
+        #1E1E1E 8px 11px, transparent 11px 12px
+    );
+}
+
+.emb-portao {
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.btn-embarque:hover { transform: rotate(0deg) translateY(-2px); }
+.btn-embarque:active { transform: rotate(0deg) translateY(1px); }
+
+/* contorno por DENTRO (por fora seria cortado pelo recorte) */
+.btn-embarque:focus-visible {
+    outline: 3px solid #1E1E1E;
+    outline-offset: -5px;
+}
+
+/* =========================================================
+   COMANDA (formulário)
+   ========================================================= */
+.comanda {
+    position: relative;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.86); /* Branco levemente transparente */
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 2.5px solid var(--linha);
+    border-radius: 18px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 4px 5px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* sombrinha da lombada do bloquinho, à esquerda */
+.comanda::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 14px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.09), transparent);
+    pointer-events: none;
+}
+
+/* letra de caneta azul */
+.cm-tinta {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    color: var(--tinta);
+}
+
+.cm-rotulo {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #222;
+}
+
+/* ---------- cabeçalho (igual ao da comanda de papel) ---------- */
+.cm-cabecalho {
+    display: grid;
+    grid-template-columns: 1fr 64px 1.15fr;
+    grid-template-rows: auto auto;
+    border-bottom: 2px solid var(--linha);
+}
+
+.cm-titulo {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px 10px 16px;
+}
+
+.cm-titulo h3 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--vermelho);
+}
+
+.cm-viagem {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #5C554B;
+}
+
+.cm-cel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 4px 8px;
+    border-left: 2px solid var(--linha);
+}
+
+.cm-pes  { grid-column: 2;     grid-row: 1; border-bottom: 2px solid var(--linha); }
+.cm-data { grid-column: 3;     grid-row: 1; border-bottom: 2px solid var(--linha); }
+.cm-pagador { grid-column: 2 / 4; grid-row: 2; }
+
+.cm-numero {
+    font-size: 1.6rem;
+    line-height: 1;
+    text-align: center;
+}
+
+.cm-input-data {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+}
+
+.cm-input-data::-webkit-calendar-picker-indicator {
+    margin: 0 0 0 2px;
+    padding: 0;
+    width: 14px;
+    cursor: pointer;
+}
+
+.cm-input-data:focus { background: rgba(255, 236, 160, 0.45); }
+
+.cm-pagador-linha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cm-pagador .avatar-mini {
+    width: 32px;
+    height: 32px;
+    border-width: 1.5px;
+}
+
+.cm-pagador strong {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* ---------- linhas pautadas ---------- */
+.cm-linha {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    min-height: 52px;
+    border-bottom: 2px solid var(--linha);
+}
+
+.cm-linha-alta { min-height: 64px; }
+
+.cm-esq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 8px;
+    border-right: 2px solid var(--linha);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #222;
+}
+
+.cm-linha:focus-within .cm-esq { color: var(--vermelho); }
+
+.cm-dir {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 4px 10px;
+}
+
+.cm-input {
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    font-size: 1.5rem;
+}
+
+.cm-input::placeholder { color: rgba(28, 43, 154, 0.35); }
+
+/* marca-texto amarelo quando o campo está ativo */
+.cm-input:focus { background: rgba(255, 236, 160, 0.45); }
+
+.cm-input[type="number"] { -moz-appearance: textfield; }
+.cm-input[type="number"]::-webkit-outer-spin-button,
+.cm-input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* nomes para dividir (são criados pelo script.js) */
+.comanda .chips-participantes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 0;
+}
+
+.comanda .chip-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 11px 2px 8px;
+    border: 1.8px solid var(--linha);
+    border-radius: 999px;
+    background: #FFFFFF;
+    font-family: 'Caveat', cursive;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--tinta);
+    cursor: pointer;
+}
+
+.comanda .chip-check:has(input:checked) {
+    background: #EEF1FF;
+    border-color: var(--tinta);
+}
+
+.comanda .chip-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--tinta);
+}
+
+/* ---------- botão e rodapé ---------- */
+.cm-botao {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 12px;
+    padding: 11px 14px;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    background: var(--vermelho);
+    border: 2.5px solid var(--linha);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--linha);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cm-botao:hover  { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--linha); }
+.cm-botao:active { transform: translate(2px, 2px);   box-shadow: 1px 1px 0 var(--linha); }
+.cm-botao:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+.cm-rodape {
+    padding: 0 12px 10px;
+    text-align: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.3px;
+    color: #555;
+}
+
+/* =========================================================
+   CONTA e PEDIDOS (mesmo papel, mesmas linhas)
+   ========================================================= */
+.cm-faixa {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px 9px 18px;
+    border-bottom: 2px solid var(--linha);
+}
+
+.cm-faixa h3 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--vermelho);
+}
+
+.cm-faixa span {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #5C554B;
+}
+
+.comanda .lista-acertos-texto,
+.comanda .lista-historico { gap: 0; }
+
+.comanda .linha-acerto {
+    padding: 8px 14px 8px 18px;
+    border: 0;
+    border-bottom: 2px solid var(--linha);
+    background: transparent;
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    line-height: 1.15;
+    color: var(--tinta);
+}
+
+.comanda .linha-acerto strong { color: var(--tinta); font-weight: 700; }
+.comanda .linha-acerto:last-child { border-bottom: 0; }
+
+.comanda .tudo-certo {
+    margin: 12px;
+    padding: 10px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.comanda .item-historico {
+    padding: 8px 12px 8px 18px;
+    border: 0;
+    border-bottom: 2px solid var(--linha);
+    background: transparent;
+}
+
+.comanda .item-historico:last-child { border-bottom: 0; }
+
+.comanda .item-historico-info strong {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--tinta);
+}
+
+.comanda .item-historico-info span { font-size: 0.7rem; }
+
+.comanda .btn-apagar-gasto {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+
+.comanda .lista-historico > p { padding: 12px 18px; }
+
+/* telas bem pequenas */
+@media (max-width: 380px) {
+    .cm-titulo { padding-left: 14px; }
+    .cm-titulo h3 { font-size: 0.95rem; }
+    .cm-input-data { font-size: 0.9rem; }
+}

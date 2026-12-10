@@ -1,0 +1,342 @@
+/* =========================================================
+   VARIÁVEIS E RESET
+   ========================================================= */
+:root {
+    --bg-papel: #F4EFE6;
+    --bg-papel-escuro: #E8E0D2;
+    --branco-cartaz: #FFFFFF;
+    --nanquim: #1E1E1E;
+    --vermelho-selo: #C83E37;
+    --vermelho-hover: #A9302A;
+    --azul-indigo: #3B6E8C;
+    --texto-suave: #5C554B;
+    --verde-ok: #2D6A4F;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* =========================================================
+   FUNDO: Tela 1 = avião (tela toda) | Tela 2 = imagem
+   ========================================================= */
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--nanquim);
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background-color: #6FA8B0;
+    background-image: url('imagens/aviao.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Tela 2: imagem de fundo com uma "névoa" de papel por cima,
+   para os cartazes continuarem fáceis de ler.
+   Névoa mais forte = aumente 0.35 (ex: 0.5)
+   Névoa mais fraca = diminua 0.35 (ex: 0.15) */
+body.fundo-papel {
+    background-color: var(--bg-papel);
+    /* o caminho da imagem é ajustado pelo tela2.js (aceita - ou _ no nome) */
+    background-image:
+        linear-gradient(rgba(244, 239, 230, 0.35), rgba(244, 239, 230, 0.35)),
+        var(--fundo-gastos, url('imagens/fundo-gastos.jpg'));
+    background-size: var(--fundo-size, cover);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.app-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Na capa, o app ocupa a tela toda */
+body:not(.fundo-papel) .app-wrap {
+    max-width: none;
+    padding: 0;
+}
+
+/* =========================================================
+   TELA 1: CAPA
+   ========================================================= */
+.tela-capa {
+    position: relative;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topo-capa {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+
+/* Botão "Voltar ao Portfólio": a faixa ondula como flâmula (flamula.js) */
+.btn-flamula {
+    display: block;
+    /* largura já compensa a faixa reduzida: o avião fica do mesmo tamanho de antes */
+    width: clamp(176px, 26vw, 322px);
+    transform-origin: left center;
+    filter: drop-shadow(3px 4px 5px rgba(0, 0, 0, 0.35));
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.btn-flamula:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: drop-shadow(4px 7px 8px rgba(0, 0, 0, 0.42));
+}
+
+.btn-flamula:active {
+    transform: translateY(1px) scale(0.995);
+}
+
+.btn-flamula:focus-visible {
+    outline: 3px solid #C83E37;
+    outline-offset: 4px;
+}
+
+/* A imagem (ou o canvas que substitui ela) ocupa a largura do link */
+.img-flamula {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.avatares-secao {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 7vh;
+    display: flex;
+    justify-content: center;
+}
+
+.avatares-grid {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6vmin;
+}
+
+.avatar-card {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.2s;
+}
+
+.avatar-card:hover { transform: scale(1.08); }
+
+.avatar-foto, .avatar-inicial {
+    width: clamp(130px, 17vmin, 230px);
+    height: clamp(130px, 17vmin, 230px);
+    border-radius: 50%;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    box-shadow: 0;
+    object-fit: cover;
+}
+
+.avatar-inicial {
+    background-color: var(--azul-indigo);
+    color: var(--branco-cartaz);
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-nome {
+    font-weight: 800;
+    font-size: clamp(0.75rem, 1.7vmin, 1rem);
+    color: var(--branco-cartaz);
+    background-color: rgba(30,30,30,0.8);
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   TELA 2: GASTOS
+   ========================================================= */
+.cartaz-box {
+    background-color: var(--branco-cartaz);
+    border: 3px solid var(--nanquim);
+    box-shadow: inset 0 0 0 3px var(--branco-cartaz), inset 0 0 0 5px var(--nanquim), 5px 5px 0 var(--nanquim);
+    padding: 18px 16px;
+    margin-bottom: 18px;
+}
+
+.cartaz-titulo {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.kanji-decor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--vermelho-selo);
+    color: var(--branco-cartaz);
+    font-size: 0.78rem;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--nanquim);
+}
+
+.input-estilo {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background-color: var(--bg-papel);
+    border: 2px solid var(--nanquim);
+    outline: none;
+}
+
+.btn-cartaz {
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 11px 14px;
+    border: 2.5px solid var(--nanquim);
+    background-color: var(--branco-cartaz);
+    box-shadow: 3px 3px 0 var(--nanquim);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primario { background-color: var(--vermelho-selo); color: var(--branco-cartaz); }
+
+/* =========================================================
+   BOTÃO "VOLTAR" DA TELA 2 — etiqueta com cara de carimbo
+   (formato de etiqueta de bagagem + traço do selo vermelho)
+   ========================================================= */
+.btn-etiqueta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.62rem;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--vermelho-selo);
+
+    background-color: #FBF4E4;
+    border: 2.5px dashed var(--vermelho-selo);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--nanquim);
+
+    padding: 10px 16px 10px 34px;
+    cursor: pointer;
+    transform: rotate(-2.5deg);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* furo da etiqueta */
+.btn-etiqueta::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: var(--bg-papel);
+    border: 2px solid var(--vermelho-selo);
+}
+
+/* picote */
+.btn-etiqueta::after {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 5px;
+    bottom: 5px;
+    border-left: 2px dashed rgba(200, 62, 55, 0.45);
+}
+
+.btn-etiqueta .et-seta {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.btn-etiqueta .et-txt { line-height: 1; }
+
+.btn-etiqueta:hover {
+    transform: rotate(0deg) translateY(-2px);
+    box-shadow: 5px 6px 0 var(--nanquim);
+}
+
+.btn-etiqueta:active {
+    transform: rotate(0deg) translateY(1px);
+    box-shadow: 1px 1px 0 var(--nanquim);
+}
+
+.btn-etiqueta:focus-visible {
+    outline: 3px solid var(--nanquim);
+    outline-offset: 3px;
+}
+.btn-pequeno { padding: 7px 12px; font-size: 0.82rem; }
+.btn-full { width: 100%; margin-top: 10px; }
+
+.barra-voltar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+.pagador-ativo-header {
+    display: flex; align-items: center; gap: 12px; background-color: var(--branco-cartaz);
+    border: 2.5px solid var(--nanquim); box-shadow: 4px 4px 0 var(--nanquim); padding: 12px 14px; margin-bottom: 16px;
+}
+
+.avatar-mini { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--nanquim); }
+.subtitulo-pagador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); display: block; }
+.titulo-pagador { font-family: 'Cinzel', serif; font-size: 1.3rem; font-weight: 900; color: var(--vermelho-selo); }
+
+.campo-label { display: block; font-size: 0.82rem; font-weight: 800; margin: 12px 0 6px; }
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chips-participantes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip-check { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 2px solid var(--nanquim); background-color: var(--bg-papel); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.chip-check input { accent-color: var(--vermelho-selo); width: 16px; height: 16px; }
+
+.lista-acertos-texto { display: flex; flex-direction: column; gap: 10px; }
+.linha-acerto { background-color: #FFF9F0; border: 2px solid var(--nanquim); border-left: 6px solid var(--vermelho-selo); padding: 10px 14px; font-size: 0.95rem; }
+.linha-acerto strong { color: var(--vermelho-selo); font-weight: 800; }
+.tudo-certo { text-align: center; padding: 12px; font-size: 0.88rem; font-weight: 700; color: var(--verde-ok); background-color: #EFF7F2; border: 1.5px dashed var(--verde-ok); }
+
+.lista-historico { display: flex; flex-direction: column; gap: 8px; }
+.item-historico { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background-color: var(--bg-papel); border: 1.5px solid var(--nanquim); font-size: 0.86rem; }
+.item-historico-info strong { display: block; font-size: 0.92rem; }
+.item-historico-info span { color: var(--texto-suave); font-size: 0.78rem; }
+.btn-apagar-gasto { background: none; border: 1.5px solid var(--nanquim); color: var(--vermelho-selo); font-weight: 800; padding: 4px 8px; cursor: pointer; font-size: 0.78rem; }
+
+[hidden] { display: none !important; }

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoraRachar — Gastos de Viagem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="efeitos.css">
+    <link rel="stylesheet" href="entrada.css">
+    <link rel="stylesheet" href="comanda.css">
+</head>
+<body>
+
+<!-- Efeitos animados (só aparecem na Tela 1) -->
+<div id="camadaEfeitos" class="camada-efeitos" aria-hidden="true">
+    <div class="nuvem"></div>
+    <div class="nuvem"></div>
+    <div class="nuvem"></div>
+    <div class="nuvem"></div>
+    <div class="nuvem"></div>
+
+    <div id="palcoEfeitos" class="palco-efeitos">
+        <div class="mar"></div>
+        <canvas id="canvasHelices"></canvas>
+    </div>
+</div>
+
+<main class="app-wrap">
+
+    <!-- ================= TELA 1: CAPA ================= -->
+    <section id="telaCapa" class="tela-capa">
+
+        <header class="topo-capa">
+            <a id="btnVoltarPortfolio" class="btn-flamula" href="../portfolio.html" aria-label="Voltar ao Portfólio">
+                <img src="imagens/botao_voltar.png" alt="Voltar ao Portfólio" class="img-flamula">
+            </a>
+        </header>
+
+        <div class="avatares-secao">
+            <div id="listaAvatares" class="avatares-grid"></div>
+        </div>
+
+    </section>
+
+    <!-- ================= TELA 2: GASTOS ================= -->
+    <section id="telaGastos" class="tela-gastos" hidden>
+
+        <div class="barra-voltar">
+            <button type="button" id="btnVoltarCapa" class="btn-etiqueta">
+                <span class="et-seta">←</span><span class="et-txt">Voltar</span>
+            </button>
+        </div>
+
+        <div class="pagador-ativo-header">
+            <img id="avatarPagadorAtivo" src="imagens/alex.jpg" alt="Avatar" class="avatar-mini">
+            <div>
+                <span class="subtitulo-pagador">Lançando gasto pago por:</span>
+                <h2 id="nomePagadorAtivo" class="titulo-pagador">Alex</h2>
+            </div>
+        </div>
+
+        <form id="formGasto" class="cartaz-box">
+            <h3 class="cartaz-titulo">
+                <span class="kanji-decor" aria-hidden="true">記</span> Registrar Gasto
+            </h3>
+
+            <label class="campo-label" for="descGasto">O que foi pago?</label>
+            <input type="text" id="descGasto" class="input-estilo" placeholder="Ex: Almoço, Gasolina, Mercado" required>
+
+            <div class="duas-colunas">
+                <div>
+                    <label class="campo-label" for="valorGasto">Valor (R$)</label>
+                    <input type="number" id="valorGasto" class="input-estilo" step="0.01" min="0.01" placeholder="0,00" required>
+                </div>
+                <div>
+                    <label class="campo-label" for="dataGasto">Data</label>
+                    <input type="date" id="dataGasto" class="input-estilo" required>
+                </div>
+            </div>
+
+            <label class="campo-label">Dividir entre quem?</label>
+            <div id="checkParticipantes" class="chips-participantes"></div>
+
+            <button type="submit" class="btn-cartaz btn-primario btn-full">
+                Salvar gasto
+            </button>
+        </form>
+
+        <div class="cartaz-box">
+            <h3 class="cartaz-titulo">
+                <span class="kanji-decor" aria-hidden="true">算</span> Quem paga quem?
+            </h3>
+            <div id="listaAcertos" class="lista-acertos-texto"></div>
+        </div>
+
+        <div class="cartaz-box">
+            <h3 class="cartaz-titulo">
+                <span class="kanji-decor" aria-hidden="true">記</span> Histórico da Viagem
+            </h3>
+            <div id="listaHistorico" class="lista-historico"></div>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="flamula.js"></script>
+<script src="script.js"></script>
+<script src="efeitos.js"></script>
+<script src="entrada.js"></script>
+<script src="tela2.js"></script>
+<script src="comanda.js"></script>
+</body>
+</html>

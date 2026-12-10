@@ -1,0 +1,123 @@
+// =========================================================
+// FLÂMULA "VOLTAR PORTFÓLIO" AO VENTO
+// A cauda do avião fica parada (é o "mastro").
+// A faixa de papel ondula como tecido, igual à flâmula antiga.
+// =========================================================
+(function () {
+    const img = document.querySelector('.img-flamula');
+    if (!img) {
+        console.error('❌ Flâmula: elemento .img-flamula NÃO encontrado no HTML');
+        return;
+    }
+
+    // ------------------------- AJUSTES -------------------------
+    const INICIO_FAIXA = 0.305;  // onde a faixa começa (0 = esquerda, 1 = direita)
+    const RAMPA = 0.055;         // suavidade entre a corda e a faixa
+    const ONDAS = 1.45;          // quantas ondas cabem na faixa
+    const VELOCIDADE = 1.5;      // rad/s (maior = mais rápido)
+    const FORCA_ALTURA = 0.085;  /* força da onda (fração da altura da imagem)
+                                    maior = ondulação mais forte */
+    const FATIA = 2;             // largura de cada fatia, em pixels
+    // -----------------------------------------------------------
+
+    const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const original = new Image();
+
+    original.onerror = () => {
+        console.error('❌ Flâmula: imagem não achou -> ' + img.getAttribute('src'));
+    };
+
+    original.onload = () => {
+        try {
+            const largura = original.naturalWidth;
+            const altura = original.naturalHeight;
+            const amplitude = altura * FORCA_ALTURA;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = largura;
+            canvas.height = Math.ceil(altura + amplitude * 2);
+            canvas.className = img.className;
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', img.alt || 'Voltar ao Portfólio');
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.error('❌ Flâmula: navegador sem suporte a canvas. Mantendo imagem normal.');
+                return;
+            }
+
+            img.replaceWith(canvas);
+            console.log('✅ Flâmula ao vento ativada (' + largura + 'x' + altura + ')');
+
+            // curva suave: 0 na corda, 1 já dentro da faixa
+            function suave(v) {
+                v = Math.min(1, Math.max(0, v));
+                return v * v * (3 - 2 * v);
+            }
+
+            function desenhar(tempo) {
+                try {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    for (let x = 0; x < largura; x += FATIA) {
+                        const u = x / largura;
+                        const rampa = suave((u - INICIO_FAIXA) / RAMPA);
+
+                        // Cauda do avião e corda: desenho reto, sem onda
+                        if (rampa <= 0.001) {
+                            ctx.drawImage(
+                                original,
+                                x, 0, FATIA, altura,
+                                x, amplitude, FATIA, altura
+                            );
+                            continue;
+                        }
+
+                        // 0 = começo da faixa | 1 = ponta solta (ondula mais)
+                        const avanco = (u - INICIO_FAIXA) / (1 - INICIO_FAIXA);
+                        const forca = rampa * (0.35 + 0.65 * avanco);
+
+                        const fase = avanco * ONDAS * Math.PI * 2 - (tempo / 1000) * VELOCIDADE;
+                        const s = Math.sin(fase);
+                        const c = Math.cos(fase);
+
+                        // sobe e desce
+                        const deslocamentoY = s * amplitude * forca;
+                        // leve esticada no pano (dá volume à dobra)
+                        const esticada = 1 + 0.05 * forca * c;
+                        const h = altura * esticada;
+                        const destinoY = amplitude + deslocamentoY - (h - altura) / 2;
+
+                        ctx.drawImage(
+                            original,
+                            x, 0, FATIA, altura,
+                            x, destinoY, FATIA, h
+                        );
+
+                        // sombra e luz nas dobras (efeito de tecido)
+                        ctx.globalCompositeOperation = 'source-atop';
+                        if (s > 0) {
+                            ctx.fillStyle = 'rgba(60, 35, 15, ' + (s * 0.16 * forca) + ')';
+                            ctx.fillRect(x, 0, FATIA, canvas.height);
+                        } else {
+                            ctx.fillStyle = 'rgba(255, 255, 255, ' + (-s * 0.16 * forca) + ')';
+                            ctx.fillRect(x, 0, FATIA, canvas.height);
+                        }
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                } catch (erro) {
+                    console.error('❌ Flâmula: erro ao desenhar, parando.', erro);
+                    return;
+                }
+
+                if (!reduzirMovimento) requestAnimationFrame(desenhar);
+            }
+
+            requestAnimationFrame(desenhar);
+        } catch (erro) {
+            console.error('❌ Flâmula: erro ao criar o efeito:', erro);
+        }
+    };
+
+    original.src = img.src;
+})();
